@@ -1,0 +1,13 @@
+/config.yaml
+/samples.tsv
+/data/
+/reference/
+/results/
+/.snakemake/
+/snakemake_tmp/
+*.fastq.gz
+*.fq.gz
+*.bam
+*.bai
+*.bw
+__pycache__/
