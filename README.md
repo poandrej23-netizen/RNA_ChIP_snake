@@ -23,7 +23,7 @@ snakemake -s Snakefile.cohorts --configfile config.yaml --use-conda --cores 16 -
 
 [Open RNA_cohort_GO_KEGG.ipynb in Colab](https://colab.research.google.com/github/poandrej23-netizen/RNA_ChIP_snake/blob/main/notebooks/RNA_cohort_GO_KEGG.ipynb).
 
-Upload `HEK_2016_all_RNA.csv`, `HEK_2025_all_RNA.csv`, and `Caki_WT_DKO_all_RNA.csv` from `results/cohorts/` to `/content`. Run all cells. The notebook exports XLSX workbooks, PCA/correlations, differential expression plots, GO BP/MF/CC and human KEGG tables, dot plots and gene–term membership networks. The ZIP includes exact gene set snapshots and provenance. Python-only; no R/Bioconductor required. The analysis was smoke-tested with synthetic data and local GMTs; live Colab/database availability is not guaranteed.
+Upload `HEK_2016_all_RNA.csv`, `HEK_2025_all_RNA.csv`, and `Caki_WT_DKO_all_RNA.csv` from `results/cohorts/` to `/content`. Run all cells. The notebook exports XLSX workbooks, PCA/correlations, differential expression plots, GO BP/MF/CC and human KEGG tables, dot plots and gene–term membership networks. The ZIP includes exact gene set snapshots and provenance. Python-only; no R/Bioconductor required. The analysis was smoke-tested with synthetic data and local GMTs; live downloads of all four Enrichr libraries were also verified. A fresh Colab runtime was not executed here; availability may change.
 
 ## Legacy all-pairs workflow
 
