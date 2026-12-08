@@ -2,6 +2,33 @@
 
 Configurable Snakemake workflow for single-end human bulk RNA-seq, pairwise differential expression and optional CPM-normalized bigWig tracks for integration with ChIP-seq. Based on the original FastQC → STAR → HTSeq-count → DESeq2 workflow. ChIP-seq peak calling itself is not included.
 
+## Recommended analysis: separate sequencing cohorts
+
+The current experiment should use the independent cohort workflow, **not** the legacy all-pairs HEK analysis below. HEK WT from 2016 and 2025 are different control groups.
+
+| Cohort | Conditions | Comparisons |
+|---|---|---|
+| HEK_2016 | old WT, K42R, Kaiso KO | K42R vs WT; Kaiso KO vs WT; Kaiso KO vs K42R |
+| HEK_2025 | new WT, TRIM28 KO | TRIM28 KO vs WT |
+| Caki_WT_DKO | WT, TRIM28/Kaiso DKO | DKO vs WT |
+
+See [README_cohorts.md](README_cohorts.md) for setup, count reuse, model details and output schema. Copy `cohort_samples.example.tsv` to `cohort_samples.tsv` only if you do not already have a local manifest; edit paths and use the correct FASTQ files (Caki WT is gzip-compressed). Run:
+
+```bash
+snakemake -s Snakefile.cohorts --configfile config.yaml --use-conda --cores 16 -n
+snakemake -s Snakefile.cohorts --configfile config.yaml --use-conda --cores 16 --resources mem_mb=40000 --rerun-incomplete
+```
+
+### Google Colab: Excel, plots, GO and KEGG
+
+[Open RNA_cohort_GO_KEGG.ipynb in Colab](https://colab.research.google.com/github/poandrej23-netizen/RNA_ChIP_snake/blob/main/notebooks/RNA_cohort_GO_KEGG.ipynb).
+
+Upload `HEK_2016_all_RNA.csv`, `HEK_2025_all_RNA.csv`, and `Caki_WT_DKO_all_RNA.csv` from `results/cohorts/` to `/content`. Run all cells. The notebook exports XLSX workbooks, PCA/correlations, differential expression plots, GO BP/MF/CC and human KEGG tables, dot plots and gene–term membership networks. The ZIP includes exact gene set snapshots and provenance. Python-only; no R/Bioconductor required. The analysis was smoke-tested with synthetic data and local GMTs; live Colab/database availability is not guaranteed.
+
+## Legacy all-pairs workflow
+
+The following sections document the original generic workflow. Do not use its mixed-year HEK comparisons for the current experiment.
+
 ## Quick start
 
 Requirements: Linux, Conda/Mamba, Snakemake 8 or 9, an existing STAR index and a matching human GTF. Use the same genome assembly and annotation release for all samples. The original analysis used hg38 / GENCODE v46 basic. The workflow does not download or build references.
