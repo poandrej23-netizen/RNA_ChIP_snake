@@ -11,3 +11,8 @@
 *.bai
 *.bw
 __pycache__/
+/cohort_samples.tsv
+*.fastq
+*.fq
+RNA_postanalysis_*/
+RNA_postanalysis_*.zip
