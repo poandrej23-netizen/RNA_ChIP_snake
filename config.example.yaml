@@ -9,8 +9,9 @@ strandedness: "no"
 padj: 0.05 # Basic GO gene selection only
 log2fc: 1 # Basic GO gene selection only
 
-# Independent cohort workflow options (Snakefile.cohorts):
-cohort_samples: cohort_samples.tsv
-cohort_expression: vst # or normalized
-reuse_cohort_counts: true # only reuse verified matching counts
-deseq_env: rna # existing environment with DESeq2; create/activate appropriately
+# Strict pairwise workflow (Snakefile.cohorts):
+pairwise_samples: samples.pairwise.tsv
+bulk_reads_dir: data/bulk
+reuse_pairwise_counts: false # turn on only after verifying matching raw counts
+pairwise_excel: true # false for CSV-only cluster runs
+deseq_env: rna # existing R environment with DESeq2, IHW and apeglm; or envs/pairwise_strict.yaml
