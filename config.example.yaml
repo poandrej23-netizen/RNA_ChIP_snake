@@ -8,3 +8,9 @@ star_mem_mb: 40000
 strandedness: "no"
 padj: 0.05 # Basic GO gene selection only
 log2fc: 1 # Basic GO gene selection only
+
+# Independent cohort workflow options (Snakefile.cohorts):
+cohort_samples: cohort_samples.tsv
+cohort_expression: vst # or normalized
+reuse_cohort_counts: true # only reuse verified matching counts
+deseq_env: rna # existing environment with DESeq2; create/activate appropriately
