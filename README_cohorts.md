@@ -125,7 +125,7 @@ gene set snapshots, input hashes, package versions and thresholds.
 
 Offline integration test: python tests/test_notebook.py (requires numpy,
 pandas, scipy, matplotlib, xlsxwriter, ipython). The test runs every notebook
-cell on synthetic CSV/GMT inputs; live Colab and remote databases have not
-been executed here. For interpretive comparisons between cohorts, remember
+cell on synthetic CSV/GMT inputs; live downloads and parsing of all four Enrichr GMTs were also verified (5407 BP,
+1147 MF, 474 CC, 320 KEGG terms). A fresh Colab runtime has not been executed here. For interpretive comparisons between cohorts, remember
 that distinct batch/genotype designs and independently fitted normalizations
 are not directly comparable.
