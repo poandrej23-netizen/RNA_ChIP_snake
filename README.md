@@ -2,28 +2,49 @@
 
 Configurable Snakemake workflow for single-end human bulk RNA-seq, pairwise differential expression and optional CPM-normalized bigWig tracks for integration with ChIP-seq. Based on the original FastQC → STAR → HTSeq-count → DESeq2 workflow. ChIP-seq peak calling itself is not included.
 
-## Recommended analysis: separate sequencing cohorts
+## Recommended analysis: strict independent pairwise contrasts
 
-The current experiment should use the independent cohort workflow, **not** the legacy all-pairs HEK analysis below. HEK WT from 2016 and 2025 are different control groups.
+The current experiment uses `Snakefile.cohorts` with `samples.pairwise.example.tsv`.
+There are 34 biological samples, 19 unique contrasts, and four aggregate tables.
+Each contrast gets its own filtered count matrix, DESeq2 size factors and dispersions.
+No cohort-wide normalization or PCA is used.
 
-| Cohort | Conditions | Comparisons |
-|---|---|---|
-| HEK_2016 | old WT, K42R, Kaiso KO | K42R vs WT; Kaiso KO vs WT; Kaiso KO vs K42R |
-| HEK_2025 | new WT, TRIM28 KO | TRIM28 KO vs WT |
-| Caki_WT_DKO | WT, TRIM28/Kaiso DKO | DKO vs WT |
+| Cohort | Conditions | Sequencing year(s) | Contrasts |
+|---|---|---|---:|
+| HEK_2016 | WT old, K42R, Kaiso KO | 2016 | 3 |
+| HEK_2025 | WT, TRIM28 KO | 2025 | 1 |
+| Caki-1 | WT, TRIM28 KO, DKO, E535, K42R, Kaiso KO | 2019/2021/2023 | 15 |
 
-See [README_cohorts.md](README_cohorts.md) for setup, count reuse, model details and output schema. Copy `cohort_samples.example.tsv` to `cohort_samples.tsv` only if you do not already have a local manifest; edit paths and use the correct FASTQ files (Caki WT is gzip-compressed). Run:
+Caki Kaiso KO replicate 1 is excluded; K42R has four replicates. The `year` field
+is included in the manifest. Cross-year Caki contrasts are descriptive because
+sequencing year and genotype are confounded (11 contrasts).
+
+See [README_cohorts.md](README_cohorts.md) for sample membership, prerequisites,
+raw count reuse, strict criteria, SLURM and output details.
 
 ```bash
-snakemake -s Snakefile.cohorts --configfile config.yaml --use-conda --cores 16 -n
-snakemake -s Snakefile.cohorts --configfile config.yaml --use-conda --cores 16 --resources mem_mb=40000 --rerun-incomplete
+cp samples.pairwise.example.tsv samples.pairwise.tsv
+# Edit config.yaml and provide the directory containing the bulk FASTQs.
+snakemake -s Snakefile.cohorts --configfile config.yaml --use-conda --cores 16 --config bulk_reads_dir=/path/to/bulk -n
+snakemake -s Snakefile.cohorts --configfile config.yaml --use-conda --cores 16 --resources mem_mb=40000 --config bulk_reads_dir=/path/to/bulk --rerun-incomplete
 ```
 
-### Google Colab: Excel, plots, GO and KEGG
+The four CSV/XLSX files are `all_HEK_2016`, `all_HEK_2025`, `all_Caki`,
+and `Caki_DKO_vs_TRIM_KO` under `results/pairwise/`. The last is the same strict
+contrast already in all_Caki, not an additional fit. All normalized sample
+columns and statistics have explicit contrast prefixes.
 
-[Open RNA_cohort_GO_KEGG.ipynb in Colab](https://colab.research.google.com/github/poandrej23-netizen/RNA_ChIP_snake/blob/main/notebooks/RNA_cohort_GO_KEGG.ipynb).
+### Google Colab (current four-table schema)
 
-Upload `HEK_2016_all_RNA.csv`, `HEK_2025_all_RNA.csv`, and `Caki_WT_DKO_all_RNA.csv` from `results/cohorts/` to `/content`. Run all cells. The notebook exports XLSX workbooks, PCA/correlations, differential expression plots, GO BP/MF/CC and human KEGG tables, dot plots and gene–term membership networks. The ZIP includes exact gene set snapshots and provenance. Python-only; no R/Bioconductor required. The analysis was smoke-tested with synthetic data and local GMTs; live downloads of all four Enrichr libraries were also verified. A fresh Colab runtime was not executed here; availability may change.
+[Open RNA_pairwise_GO_KEGG.ipynb in Colab](https://colab.research.google.com/github/poandrej23-netizen/RNA_ChIP_snake/blob/main/notebooks/RNA_pairwise_GO_KEGG.ipynb).
+Upload the four CSVs to `/content`. The notebook creates XLSX, pair-local QC and
+DE plots, GO/KEGG tables and figures. The DKO/TRIM28 contrast is not tested twice.
+Strict analysis uses IHW padj < 0.01 and absolute apeglm-shrunk log2FC > 1.
+The historical workbook/three-table notebook is not compatible with the new schema.
+
+The 19-contrast DAG was dry-run using Snakemake 9.27.2 and dummy files. Python
+integration tests passed with synthetic data; actual R/SLURM execution requires
+the lab server and DESeq2, IHW and apeglm.
 
 ## Legacy all-pairs workflow
 
