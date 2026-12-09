@@ -8,7 +8,7 @@ sys.path[:0]=[str(ROOT),str(ROOT/"script")]
 from pairwise_design import read_design,DESIGN
 from pairwise_count_matrix import combine
 from pairwise_aggregate import aggregate
-from pairwise_excel import export_excel
+from pairwise_excel import export_report, export_excel
 
 with tempfile.TemporaryDirectory() as tmp:
     tmp=Path(tmp)
@@ -36,8 +36,18 @@ with tempfile.TemporaryDirectory() as tmp:
     with (tmp/"wide.csv").open() as f: rows=list(csv.DictReader(f))
     assert rows[0]["p1__norm_a"]=="10" and rows[0]["p2__norm_a"]=="20"
     assert rows[1]["p1__norm_a"]=="" and rows[1]["p1__status"]=="Filtered"
-    export_excel(tmp/"wide.csv",tmp/"wide.xlsx")
-    with ZipFile(tmp/"wide.xlsx") as z: assert "xl/worksheets/sheet1.xml" in z.namelist()
+    strict_header=["GeneID","ENSEMBL","SYMBOL"]+["Caki_DKO_vs_WT__"+x for x in ["filter_pass","status","baseMean","log2FoldChange","log2FoldChange_shrunk","lfcSE_shrunk","stat","pvalue","padj","norm_Caki_WT_1"]]
+    with (tmp/"strict.csv").open("w",newline="") as f:
+        csv.writer(f).writerows([strict_header,["g1","e1","S1","TRUE","Up","100","3","2","0.2","4","0.0001","0.001","10"]])
+    export_report(tmp/"strict.csv",tmp/"report.csv")
+    with (tmp/"report.csv").open() as f:
+        report=list(csv.reader(f))
+    assert report[0]==["ENSEMBL","SYMBOL","WT_1__dko_vs_wt","baseMean_dko_vs_wt","log2FoldChange_dko_vs_wt","lfcSE_dko_vs_wt","stat_dko_vs_wt","pvalue_dko_vs_wt","padj_dko_vs_wt"]
+    assert report[1]==["e1","S1","10","100","2","0.2","4","0.0001","0.001"]
+    export_excel(tmp/"report.csv",tmp/"wide.xlsx")
+    with ZipFile(tmp/"wide.xlsx") as z:
+        assert "xl/worksheets/sheet1.xml" in z.namelist()
+        assert 'patternType="solid"' not in z.read("xl/styles.xml").decode()
     bad=tmp/"bad.tsv"; bad.write_text((ROOT/"samples.pairwise.example.tsv").read_text().replace("Caki_KaisoKO_2.fastq.gz","Caki_KaisoKO_1.fastq.gz"))
     try: read_design(bad)
     except ValueError: pass
