@@ -93,19 +93,28 @@ results/pairwise/
   matrices/<comparison>.tsv
   counts/<sample>.counts
   bams/<sample>Aligned.sortedByCoord.out.bam
+  tables/<collection>.csv  # clean presentation CSVs
   all_HEK_2016.csv / .xlsx
   all_HEK_2025.csv / .xlsx
   all_Caki.csv / .xlsx
   Caki_DKO_vs_TRIM_KO.csv / .xlsx
 ```
 
-All four aggregates are wide tables keyed by GeneID, ENSEMBL and SYMBOL.
+The four root CSV aggregates are machine-readable wide tables keyed by GeneID, ENSEMBL and SYMBOL.
 Every other header has a contrast prefix, e.g.
 `Caki_DKO_vs_TRIM28_KO__norm_Caki_DKO_cl1` and
 `Caki_DKO_vs_TRIM28_KO__padj`. A WT sample may have different normalized values
 in different contrasts, as it should. The DKO/TRIM28 aggregate copies its exact
 existing strict pair results (no refit). The gene order and metadata must match
 across pair files, or aggregation fails. No gene statistics are averaged.
+
+Clean presentation CSVs are additionally written to `results/pairwise/tables/` (no additional packages needed). The root XLSX files, when enabled, use the same clean layout: `ENSEMBL`, `SYMBOL`, normalized sample columns, then six metrics per contrast (`baseMean`, `log2FoldChange`, `lfcSE`, `stat`, `pvalue`, `padj`). Sample columns use a contrast suffix, e.g. `WT_1__trim28_ko_vs_wt` (no shared normalization). Displayed LFC and SE are apeglm-shrunk; test statistics and p/padj remain the strict IHW threshold-test values. Raw LFC/SE, filter and status remain available in the machine CSV and are excluded from presentation tables. No fills, no technical flags, blank missing values. Colab creates these clean CSV/XLSX pairs from the unchanged machine-readable CSV inputs. To regenerate presentation CSVs from existing machine CSVs without Snakemake or any new packages:
+
+```bash
+for name in all_HEK_2016 all_HEK_2025 all_Caki Caki_DKO_vs_TRIM_KO; do
+  python script/pairwise_excel.py "results/pairwise/$name.csv" "results/pairwise/tables/$name.csv"
+done
+```
 
 ## Colab post-analysis
 
