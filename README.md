@@ -32,7 +32,7 @@ snakemake -s Snakefile.cohorts --configfile config.yaml --use-conda --cores 16 -
 The four CSV/XLSX files are `all_HEK_2016`, `all_HEK_2025`, `all_Caki`,
 and `Caki_DKO_vs_TRIM_KO` under `results/pairwise/`. The last is the same strict
 contrast already in all_Caki, not an additional fit. All normalized sample
-columns and statistics have explicit contrast prefixes.
+columns and statistics have explicit contrast prefixes in the machine CSVs. Clean presentation CSVs are in `results/pairwise/tables/`; XLSX and Colab exports use ENSEMBL, SYMBOL, contrast-specific normalized counts, followed by six numeric statistics per contrast, with no technical flags or color fills. See README_cohorts.md for the shrinkage convention.
 
 ### Google Colab (current four-table schema)
 
