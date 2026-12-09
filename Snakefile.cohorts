@@ -43,6 +43,7 @@ rule all:
         [pair_table(p) for p in PAIRS],
         expand(out("strict/{comparison}.size_factors.csv"),comparison=list(PAIRS)),
         expand(out("{collection}.csv"),collection=list(COLLECTIONS)),
+        expand(out("tables/{collection}.csv"),collection=list(COLLECTIONS)),
         expand(out("{collection}.xlsx"),collection=list(COLLECTIONS)) if EXCEL else []
 
 rule pairwise_manifest:
@@ -134,8 +135,14 @@ rule pairwise_aggregate:
     resources: mem_mb=4000, runtime=60
     script: "script/pairwise_aggregate.py"
 
-rule pairwise_excel:
+rule pairwise_report:
     input: out("{collection}.csv")
+    output: out("tables/{collection}.csv")
+    resources: mem_mb=4000, runtime=60
+    script: "script/pairwise_excel.py"
+
+rule pairwise_excel:
+    input: out("tables/{collection}.csv")
     output: out("{collection}.xlsx")
     resources: mem_mb=4000, runtime=120
     conda: "envs/pairwise_excel.yaml"
