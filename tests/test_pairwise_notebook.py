@@ -53,7 +53,10 @@ with tempfile.TemporaryDirectory() as td:
     assert sum(ns["summary"].Up)==15
     with ZipFile(ns["archive"]) as z:
         names=z.namelist()
-        assert all(f"{c}.xlsx" in names for c in collections)
+        assert all(f"{c}.xlsx" in names and f"{c}.csv" in names for c in collections)
+        cols=pd.read_csv(ns["OUT"]/"all_Caki.csv",nrows=0).columns.tolist()
+        assert cols[:2]==["ENSEMBL","SYMBOL"] and len(cols)==2+95+90  # 95 sample/contrast combinations, 90 metrics
+        assert not any("status" in c or "filter_pass" in c for c in cols)
         assert sum(x.endswith("_GO_KEGG.xlsx") for x in names)==19
         assert sum(x.endswith("_PCA.png") for x in names)==19
     print("PASS: 4 XLSX, 19 pair-specific QC and DE analyses, 152 ORA slots; duplicate DKO not retested")
